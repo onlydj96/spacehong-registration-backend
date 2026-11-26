@@ -68,11 +68,17 @@ const FAILURE_FIRST_ITEM =
 const FAILURE_REFUND_ITEM =
   '스페이스홍의 귀책사유로 대관이 불가능하면 대관료와 청소보증금을 전액 환불하거나, 대관자 동의하에 대체 일정을 제공합니다.';
 
-const MATERIAL_FAULT_ITEM =
-  '자료의 미제출·지연·오류 또는 협의되지 않은 변경으로 발생한 문제는 대관자의 귀책 범위에서 책임집니다.';
+// 제4조 자료 제출 — 예약 확정 메일 '자료 제출 안내'(백엔드 services/emailService.js)와 같은 내용으로 유지
+const MATERIAL_SUBMISSION_ITEMS = [
+  '대관자는 대관일 최소 7일 전까지 큐시트 및 대관 유형별 필요 자료를 spacehongCS@gmail.com으로 제출해야 합니다.',
+  '제공되는 양식은 참고용이며, 대관자는 진행 순서·음향·조명·영상·사용 장비·무대 및 공간 배치 등 실제 운영에 필요한 내용을 작성해야 합니다.',
+  '무대·공간 세팅과 기술 운영은 제출 자료와 사전 협의 내용을 기준으로 준비됩니다.',
+  '자료의 미제출·지연·오류 또는 협의되지 않은 변경으로 발생한 문제는 대관자의 귀책 범위에서 책임집니다.',
+];
+const EXTRA_OPERATOR_ITEM =
+  '스페이스홍은 제출 자료 검토 후 출연 및 참여 인원, 참여 팀 수, 무대 및 장비 세팅 변경 횟수, 기술 운영 난이도 등에 따라 추가 오퍼레이터 배치를 요청할 수 있습니다. 이 경우 추가 인력 비용이 발생하며, 사전에 안내합니다.';
 const MATERIAL_CONFIRM_ITEM =
   '제출 자료의 요청사항은 스페이스홍의 확인과 협의를 통해 확정되며, 모든 요청의 수용이 보장되지는 않습니다.';
-const SETTING_BY_MATERIAL_ITEM = '공간 세팅과 기술 운영은 제출 자료 및 사전 협의 내용을 기준으로 진행합니다.';
 
 const EQUIPMENT_APPROVAL_ITEM =
   '무대, LED 스크린, 음향·조명 설비의 이동·변경·철거 및 외부 장비·설치물 반입은 사전 승인이 필요합니다.';
@@ -149,10 +155,9 @@ const PERFORMANCE_CONTRACT = {
     {
       title: '제4조. 공연 준비 및 운영',
       items: [
-        '대관자는 공연일 최소 7일 전까지 큐시트와 테크라이더를 제출해야 합니다.',
-        '제공되는 양식은 참고용이며, 무대 세팅과 기술 운영은 제출 자료 및 사전 협의에 따릅니다.',
-        MATERIAL_FAULT_ITEM,
+        ...MATERIAL_SUBMISSION_ITEMS,
         '공연 대관에는 기본 음향·조명 오퍼레이터 2명이 포함되며, 확정된 공연계획과 기술 운영 범위에 따라 지원합니다.',
+        EXTRA_OPERATOR_ITEM,
         MATERIAL_CONFIRM_ITEM,
         '사전 승인되지 않은 공연 구성 변경이나 기술 요청은 시설·인력 여건에 따라 제한할 수 있습니다.',
       ],
@@ -210,10 +215,9 @@ const STUDIO_CONTRACT = {
     {
       title: '제4조. 스튜디오 준비 및 운영',
       items: [
-        '대관자는 촬영일 최소 7일 전까지 촬영계획서 및 요청된 운영 자료를 제출해야 합니다.',
-        SETTING_BY_MATERIAL_ITEM,
-        MATERIAL_FAULT_ITEM,
+        ...MATERIAL_SUBMISSION_ITEMS,
         '기본 장비 및 운영 인력은 예약 시 확정된 제공 범위에 따라 지원합니다.',
+        EXTRA_OPERATOR_ITEM,
         MATERIAL_CONFIRM_ITEM,
         '사전 승인되지 않은 촬영 구성 변경이나 기술 요청은 시설·인력 여건에 따라 제한할 수 있습니다.',
         '촬영 기획·진행, 출연진 및 촬영팀 관리와 촬영 장비 운용은 대관자가 담당하며, 관련 문제는 각 당사자의 귀책 범위에 따라 책임집니다.',
@@ -279,10 +283,9 @@ const EVENT_CONTRACT = {
     {
       title: '제4조. 행사 준비 및 운영',
       items: [
-        '대관자는 행사일 최소 7일 전까지 행사계획서 및 요청된 운영 자료를 제출해야 합니다.',
-        SETTING_BY_MATERIAL_ITEM,
-        MATERIAL_FAULT_ITEM,
+        ...MATERIAL_SUBMISSION_ITEMS,
         '행사 대관에는 기본 음향·조명 오퍼레이터 2명이 포함되며, 확정된 행사계획과 기술 운영 범위에 따라 지원합니다.',
+        EXTRA_OPERATOR_ITEM,
         MATERIAL_CONFIRM_ITEM,
         '사전 승인되지 않은 행사 구성 변경이나 기술 요청은 시설·인력 여건에 따라 제한할 수 있습니다.',
         '행사 기획·진행, 참가자 접수·안내 및 외부업체 관리는 대관자가 담당하며, 관련 문제는 각 당사자의 귀책 범위에 따라 책임집니다.',

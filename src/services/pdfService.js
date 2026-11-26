@@ -91,13 +91,20 @@ function createWriter(doc) {
         w.y = L.top;
       }
     },
-    bodyHeight(text, width) {
+    // wrapKeepAll 로 나눈 줄을 한 줄씩 그대로 그린다. pdfkit 줄바꿈에 다시 맡기면 '\n' 도 한 글자 폭(8.6pt)으로
+    // 재기 때문에, 폭이 거의 찬 줄의 마지막 글자가 다음 줄로 홀로 넘어간다.
+    bodyLines(text, width) {
       doc.font(FONT_REGULAR).fontSize(L.bodySize);
-      return doc.heightOfString(wrapKeepAll(doc, text, width), { width: width + 1, lineGap: L.lineGap });
+      return wrapKeepAll(doc, text, width).split('\n');
+    },
+    bodyHeight(text, width) {
+      return w.bodyLines(text, width).length * (doc.currentLineHeight(true) + L.lineGap);
     },
     body(text, x, width, color = COLOR.text) {
-      doc.font(FONT_REGULAR).fontSize(L.bodySize).fillColor(color);
-      doc.text(wrapKeepAll(doc, text, width), x, w.y, { width: width + 1, lineGap: L.lineGap });
+      const lines = w.bodyLines(text, width);
+      const lineHeight = doc.currentLineHeight(true) + L.lineGap;
+      doc.fillColor(color);
+      lines.forEach((line, i) => doc.text(line, x, w.y + i * lineHeight, { lineBreak: false }));
     },
     heading(text) {
       doc.font(FONT_BOLD).fontSize(10).fillColor(COLOR.navy).text(text, L.x, w.y, { lineBreak: false });
@@ -116,9 +123,17 @@ function articleBlocks(items) {
 
 const REFUND_TABLE_HEIGHT = L.tableRow * 8; // 머리글 + 7행
 
-function blockHeight(w, block) {
+/** 조항 본문 시작 위치 — 두 자리 번호(10.)가 있는 조는 번호 뒤 간격을 원본(1. 기준)과 같게 넓힌다 */
+function articleIndent(doc, blocks) {
+  const lastNumber = blocks.reduce((max, block) => (block.type === 'item' ? block.number : max), 0);
+  doc.font(FONT_REGULAR).fontSize(L.bodySize);
+  const gap = L.indent - doc.widthOfString('1.');
+  return Math.max(L.indent, doc.widthOfString(`${lastNumber}.`) + gap);
+}
+
+function blockHeight(w, block, indent) {
   return block.type === 'item'
-    ? w.bodyHeight(block.text, L.width - L.indent)
+    ? w.bodyHeight(block.text, L.width - indent)
     : REFUND_TABLE_HEIGHT;
 }
 
@@ -153,8 +168,9 @@ function drawRefundTable(doc, w) {
 
 function drawArticle(doc, w, article) {
   const blocks = articleBlocks(article.items);
+  const indent = articleIndent(doc, blocks);
   // 조 제목이 쪽 끝에 홀로 남지 않도록 첫 조항과 함께 옮긴다
-  w.ensure(L.titleGap + blockHeight(w, blocks[0]));
+  w.ensure(L.titleGap + blockHeight(w, blocks[0], indent));
   w.heading(article.title);
   w.y += L.titleGap;
 
@@ -166,11 +182,11 @@ function drawArticle(doc, w, article) {
       w.y += 7.4;
       continue;
     }
-    const height = blockHeight(w, block);
+    const height = blockHeight(w, block, indent);
     w.ensure(height);
     doc.font(FONT_REGULAR).fontSize(L.bodySize).fillColor(COLOR.text)
       .text(`${block.number}.`, L.x, w.y, { lineBreak: false });
-    w.body(block.text, L.x + L.indent, L.width - L.indent);
+    w.body(block.text, L.x + indent, L.width - indent);
     w.y += height + L.itemGap;
   }
   w.y += L.articleGap;

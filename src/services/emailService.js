@@ -33,25 +33,6 @@ function escapeHtml(str) {
     .replace(/'/g, '&#39;');
 }
 
-// 대관 계약서 제4조 · 안내사항 1번 — 유형별 제출 자료
-const SUBMISSION_GUIDE = {
-  performance: {
-    deadline: '공연일 최소 7일 전까지',
-    materials: '큐시트와 테크라이더',
-    note: '첨부한 큐시트·테크라이더는 참고용 양식입니다. 큐시트에는 공연 순서·곡별 진행·영상 및 조명 전환 요청을, 테크라이더에는 악기·입출력·모니터·무대 배치를 실제 구성에 맞게 작성해 주세요.',
-  },
-  studio: {
-    deadline: '촬영일 최소 7일 전까지',
-    materials: '촬영계획서와 요청된 운영 자료',
-    note: '첨부한 큐시트는 참고용 양식입니다. 촬영 순서와 구성, 출연 인원, 장비 배치, 외부 장비 반입 여부를 작성해 주세요.',
-  },
-  event: {
-    deadline: '행사일 최소 7일 전까지',
-    materials: '행사계획서와 요청된 운영 자료',
-    note: '첨부한 큐시트는 참고용 양식입니다. 행사 진행 순서, 참가 인원, 좌석 배치, 공간 구성을 작성해 주세요.',
-  },
-};
-
 const SECTION_TITLE = 'margin:0 0 12px;font-size:14px;color:#888;text-transform:uppercase;letter-spacing:1px;';
 const PANEL = 'background:#fafafa;border-radius:8px;padding:16px 20px;font-size:13px;color:#555;line-height:1.8;';
 
@@ -77,7 +58,6 @@ function buildEmailHtml(reservation, docs, contract) {
   const startTime = escapeHtml(reservation.start_time);
   const endTime = escapeHtml(reservation.end_time);
   const rentalHours = escapeHtml(reservation.rental_hours);
-  const submission = SUBMISSION_GUIDE[reservation.venue_type];
 
   const attachmentItems = [
     `<li><strong style="color:#111;">${contract.title} (서명 포함)</strong> — 예약 정보와 서명이 담긴 계약서입니다. 보관해 주세요.</li>`,
@@ -141,12 +121,18 @@ function buildEmailHtml(reservation, docs, contract) {
       <h3 style="${SECTION_TITLE}">자료 제출 안내</h3>
       <div style="${PANEL}">
         <p style="margin:0 0 8px;">
-          <strong style="color:#111;">${submission.deadline}</strong> ${submission.materials}를
-          <a href="mailto:${CONTACT_EMAIL}" style="color:#111;font-weight:600;">${CONTACT_EMAIL}</a>로 보내주세요.
+          <strong style="color:#111;">대관일 최소 7일 전까지</strong> 큐시트 및 대관 유형별 필요 자료를
+          <a href="mailto:${CONTACT_EMAIL}" style="color:#111;font-weight:600;">${CONTACT_EMAIL}</a>으로 보내주세요.
         </p>
-        <p style="margin:0;">
-          ${submission.note}
+        <p style="margin:0 0 8px;">
+          첨부된 양식은 참고용이며, 진행 순서·음향·조명·영상·사용 장비·무대 및 공간 배치 등 실제 운영에 필요한 내용을 작성해 주세요.
+        </p>
+        <p style="margin:0 0 8px;">
           무대·공간 세팅과 기술 운영은 제출 자료와 사전 협의 내용을 기준으로 준비됩니다.
+        </p>
+        <p style="margin:0;font-size:12px;color:#777;">
+          ※ 제출 자료 검토 후 출연 및 참여 인원, 참여 팀 수, 무대 및 장비 세팅 변경 횟수, 기술 운영 난이도 등에 따라
+          스페이스홍에서 추가 오퍼레이터 배치를 요청할 수 있습니다. 이 경우 추가 인력 비용이 발생하며, 사전에 안내드립니다.
         </p>
       </div>
     </div>

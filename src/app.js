@@ -10,6 +10,7 @@ import settlementsRouter from './routes/settlements.js';
 import analyticsRouter from './routes/analytics.js';
 import adminRouter from './routes/admin/index.js';
 import testimonialsRouter from './routes/testimonials.js';
+import chatRouter from './routes/chat.js';
 import { errorHandler } from './middleware/errorHandler.js';
 import { requestLogger } from './middleware/logger.js';
 import { ALLOWED_ORIGINS } from './utils/constants.js';
@@ -20,7 +21,10 @@ const app = express();
 app.set('trust proxy', 1);
 
 app.use(helmet());
-app.use(compression());
+// 챗봇 답변(SSE)은 압축하지 않는다 — compression 이 응답을 모아 두면 글자가 한꺼번에 몰려 나온다
+app.use(compression({
+  filter: (req, res) => (req.path.startsWith('/api/chat') ? false : compression.filter(req, res)),
+}));
 app.use(requestLogger);
 
 app.use(cors({
@@ -95,6 +99,8 @@ app.use('/api/analytics', analyticsLimiter, analyticsRouter);
 app.use('/api/reservations', submissionLimiter, reservationsRouter);
 app.use('/api/site-visits', submissionLimiter, siteVisitsRouter);
 app.use('/api/settlements', submissionLimiter, settlementsRouter);
+// 챗봇 — 요청 제한은 라우터 안에서 엔드포인트별로 건다 (middleware/chatRateLimit.js)
+app.use('/api/chat', chatRouter);
 app.use('/api/admin/search', searchLimiter); // Apply search limiter before admin router
 app.use('/api/admin', adminLimiter, adminRouter);
 

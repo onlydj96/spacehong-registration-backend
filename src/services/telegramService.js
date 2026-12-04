@@ -93,3 +93,29 @@ export async function sendEmailFailureAlert(reservation, errorMessage) {
     logger.error({ err }, '[Telegram] 알림 발송 중 예외 발생');
   }
 }
+
+/**
+ * 범용 관리자 알림 (챗봇 일일 상한 도달, API 연속 오류 등)
+ * @param {string} title - 굵게 표시할 제목
+ * @param {string} detail - 본문 (HTML 이스케이프됨)
+ */
+export async function sendAdminAlert(title, detail) {
+  const config = getTelegramConfig();
+  if (!config) return;
+
+  const timestamp = new Date().toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' });
+  const text = `⚠️ <b>[스페이스홍] ${escapeTg(title)}</b>\n\n${escapeTg(detail)}\n\n<b>발생 시각:</b> ${timestamp}`;
+
+  try {
+    const response = await fetch(`https://api.telegram.org/bot${config.botToken}/sendMessage`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ chat_id: config.chatId, text, parse_mode: 'HTML' }),
+    });
+    if (!response.ok) {
+      logger.error({ status: response.status, body: await response.text() }, '[Telegram] 관리자 알림 발송 실패');
+    }
+  } catch (err) {
+    logger.error({ err }, '[Telegram] 관리자 알림 발송 중 예외 발생');
+  }
+}

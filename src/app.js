@@ -3,6 +3,7 @@ import cors from 'cors';
 import helmet from 'helmet';
 import compression from 'compression';
 import rateLimit, { ipKeyGenerator } from 'express-rate-limit';
+import { getClientIp } from './utils/clientIp.js';
 import healthRouter from './routes/health.js';
 import reservationsRouter from './routes/reservations.js';
 import siteVisitsRouter from './routes/siteVisits.js';
@@ -42,13 +43,13 @@ app.use(express.json({ limit: '5mb' }));
  *
  * 보안 고려사항:
  * - User-Agent는 클라이언트가 쉽게 조작 가능하므로 키에서 제외
- * - trust proxy 설정으로 X-Forwarded-For 헤더를 신뢰 (리버스 프록시 환경)
+ * - 방문자 IP 는 utils/clientIp.js (Cloudflare 헤더 우선, 없으면 trust proxy 를 거친 req.ip)
  * - 동일 NAT 뒤의 사용자들은 동일한 제한을 받음 (보안과 편의 트레이드오프)
+ *
+ * ipKeyGenerator 는 IP 문자열을 받는다. 예전처럼 (req, res) 를 넘기면 요청 객체가 그대로 키가 되어
+ * 요청마다 키가 달라지고(제한이 걸리지 않음), 제한기 메모리에 요청 객체(본문 포함)가 창 시간 동안 남았다.
  */
-const generateRateLimitKey = (req, res) => {
-  // IP만 사용하여 User-Agent 조작을 통한 rate limit 우회 방지
-  return ipKeyGenerator(req, res);
-};
+const generateRateLimitKey = (req) => ipKeyGenerator(getClientIp(req));
 
 // Rate limiter for public form submissions (strict)
 const submissionLimiter = rateLimit({

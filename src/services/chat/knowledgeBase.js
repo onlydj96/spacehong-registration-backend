@@ -4,7 +4,7 @@
  * 문서 규칙 (knowledge/README.md)
  *  - 파일 이름: 두자리번호_주제.md, 맨 위 YAML frontmatter (id, title, url, status, pinned …)
  *  - H2(##) 하나 = 검색 조각(청크) 하나. H1 과 첫 H2 사이의 머리말은 "개요" 조각이 된다
- *  - "**관련 질문:** …" 줄은 검색에만 쓰고 Claude 에게는 보내지 않는다
+ *  - "**관련 질문:** …" 줄은 검색에만 쓰고 답변 모델(OpenAI)에는 보내지 않는다
  *  - HTML 주석(<!-- -->)은 편집자 메모 — 검색·답변 어디에도 쓰지 않는다
  *  - pinned: true 문서는 검색하지 않고 시스템 프롬프트에 항상 넣는다 (00_핵심요약.md)
  *  - status 가 verified 가 아니면(needs_review, deprecated) 넣지 않는다
@@ -117,7 +117,7 @@ function unquote(text) {
 
 /**
  * 문서 하나 → 검색 조각 목록
- * 조각마다 Claude 에게 보낼 본문(text), 검색용 본문(indexText), 임베딩용 본문(embedText)을 따로 둔다.
+ * 조각마다 답변 모델에 보낼 본문(text), 검색용 본문(indexText), 임베딩용 본문(embedText)을 따로 둔다.
  */
 export function buildChunks(doc) {
   const { meta, title } = doc;

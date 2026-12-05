@@ -1,6 +1,6 @@
 /**
  * 검색 품질 — 기획서 평가 질문 중 키워드 검색만으로(임베딩 없이) 찾아야 하는 것들
- * 정답 섹션이 상위 6개(실제로 Claude 에게 보내는 개수) 안에 있어야 한다.
+ * 정답 섹션이 상위 6개(실제로 답변 모델에 보내는 개수) 안에 있어야 한다.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

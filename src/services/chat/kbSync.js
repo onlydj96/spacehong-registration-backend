@@ -6,7 +6,7 @@
 /**
  * @param {Array<{id: string, content_hash: string, embedding_model: string}>} existingRows DB 의 현재 행
  * @param {Array<{id: string, contentHash: string}>} chunks 현재 문서에서 만든 조각
- * @param {string} modelLabel 이번에 쓸 임베딩 모델 ('voyage:voyage-4:1024')
+ * @param {string} modelLabel 이번에 쓸 임베딩 모델 ('openai:text-embedding-3-large:1024')
  * @param {{ force?: boolean }} [options] force 면 전부 다시 임베딩
  * @returns {{ toEmbed: object[], unchanged: number, toDelete: string[] }}
  */

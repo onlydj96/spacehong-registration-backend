@@ -7,7 +7,7 @@
  *   npm run kb:ingest -- --dry-run 무엇이 바뀌는지만 보여 준다 (API·DB 쓰기 없음)
  *   npm run kb:ingest -- --force   전부 다시 임베딩한다 (임베딩 모델을 바꿨을 때)
  *
- * 필요한 환경변수 (.env): SUPABASE_URL, SUPABASE_SERVICE_KEY, VOYAGE_API_KEY(또는 OPENAI_API_KEY)
+ * 필요한 환경변수 (.env): SUPABASE_URL, SUPABASE_SERVICE_KEY, OPENAI_API_KEY
  * 먼저 supabase/chatbot.sql 을 Supabase SQL Editor 에서 실행해 테이블을 만들어 둔다.
  */
 import 'dotenv/config';
@@ -31,7 +31,7 @@ console.log(`지식 문서 ${kb.docs.length}개 → 검색 조각 ${kb.chunks.le
 if (kb.skipped.length) console.log(`제외(검수 전·폐기): ${kb.skipped.join(', ')}`);
 
 const embedding = getEmbeddingConfig();
-if (!embedding) fail('임베딩 API 키가 없습니다. .env 에 VOYAGE_API_KEY(권장) 또는 OPENAI_API_KEY 를 넣어 주세요.');
+if (!embedding) fail('임베딩을 쓸 수 없습니다. .env 에 OPENAI_API_KEY 를 넣어 주세요 (CHAT_VECTOR_SEARCH=false 가 아닌지도 확인).');
 if (!process.env.SUPABASE_URL || !process.env.SUPABASE_SERVICE_KEY) fail('SUPABASE_URL / SUPABASE_SERVICE_KEY 가 필요합니다.');
 
 const supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_KEY);
@@ -55,7 +55,6 @@ if (dryRun) {
 
 if (plan.toEmbed.length > 0) {
   const vectors = await embedTexts(plan.toEmbed.map((c) => c.embedText), {
-    inputType: 'document',
     timeoutMs: 60_000,
     config: embedding,
   });

@@ -21,7 +21,7 @@ create table if not exists public.kb_chunks (
   section         text not null,
   url             text,
   content_hash    text not null,                 -- 본문이 바뀌면 다시 임베딩
-  embedding_model text not null,                 -- 'voyage:voyage-4:1024' — 다른 모델 벡터와 섞지 않는다
+  embedding_model text not null,                 -- 'openai:text-embedding-3-large:1024' — 다른 모델 벡터와 섞지 않는다
   embedding       extensions.vector(1024) not null,
   updated_at      timestamptz not null default now()
 );

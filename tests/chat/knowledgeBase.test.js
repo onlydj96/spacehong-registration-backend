@@ -13,7 +13,7 @@ test('knowledge 폴더의 문서를 모두 읽고, 고정 문서와 검색 조�
   assert.match(kb.pinnedText, /spacehongCS@gmail\.com/);
 });
 
-test('Claude 에게 보내는 본문에는 관련 질문 줄·편집자 메모가 없다', () => {
+test('답변 모델에 보내는 본문에는 관련 질문 줄·편집자 메모가 없다', () => {
   for (const chunk of kb.chunks) {
     assert.ok(!chunk.text.includes('**관련 질문:**'), chunk.id);
     assert.ok(!chunk.text.includes('<!--'), chunk.id);

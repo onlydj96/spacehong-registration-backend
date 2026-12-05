@@ -9,7 +9,7 @@
   - `status: verified` 만 챗봇에 들어갑니다. 검수 전이면 `needs_review`.
   - `pinned: true` 문서(00_핵심요약)는 검색하지 않고 매 질문마다 시스템 프롬프트에 들어갑니다. 짧게 유지합니다.
 - `## 제목` 하나가 검색 조각 하나입니다. 조각만 읽어도 이해되게 주어를 생략하지 않습니다.
-- `**관련 질문:** …` 줄은 검색에만 쓰이고 Claude 에게는 전달되지 않습니다. 고객이 쓸 법한 말투로 3~5개.
+- `**관련 질문:** …` 줄은 검색에만 쓰이고 답변 모델(OpenAI)에는 전달되지 않습니다. 고객이 쓸 법한 말투로 3~5개.
 - 편집자 메모는 HTML 주석(`<!-- … -->`)으로 씁니다. 챗봇에 전달되지 않습니다.
 - 확정되지 않은 내용에는 "(운영자 확인 필요)"를 붙입니다. 챗봇이 단정하지 않습니다.
 
@@ -30,5 +30,9 @@
 ```bash
 npm test                         # 문서 읽기·검색 품질 테스트 포함
 npm run kb:ingest -- --dry-run   # 무엇이 다시 임베딩되는지 확인
-npm run kb:ingest                # 벡터 갱신 (VOYAGE_API_KEY, SUPABASE_* 필요)
+npm run kb:ingest                # 벡터 갱신 (OPENAI_API_KEY, SUPABASE_* 필요)
+npm run chat:eval                # 평가 질문(tests/eval/questions.json)을 실제 API 로 답해 보고 자동 검사 (OPENAI_API_KEY 필요, 질문당 입력 약 3,800·출력 약 100 토큰)
+npm run chat:eval -- --only E1,E26 --out eval.json   # 일부만, 답변 전문을 파일로
 ```
+
+평가 결과의 `autoCheckFailures` 는 숫자·금지 표현·서식만 본 기계 검사입니다. 답변 전문(`--out`)을 직접 읽고 문서와 맞는지 확인합니다.

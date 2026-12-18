@@ -71,6 +71,17 @@ export function parseMinutes(timeStr) {
 }
 
 /**
+ * 종료 시간을 DB 의 end_time(PostgreSQL time 타입)에 넣을 값으로 바꾼다.
+ * time 타입은 "익일 HH:MM" 을 받지 못하므로 "익일 " 을 떼고 HH:MM 만 저장한다.
+ * 다음날 종료 여부는 읽을 때 formatTimeRange(documentHelpers.js)가 시작·종료 시각을 비교해 되살린다.
+ * @param {string} endTime - "HH:MM" 또는 "익일 HH:MM"
+ * @returns {string} "HH:MM"
+ */
+export function toDbEndTime(endTime) {
+  return endTime.replace(/^익일 /, '');
+}
+
+/**
  * Calculate additional price based on selected options
  * @param {Object} options - Selected options object
  * @returns {number} Total additional price in KRW

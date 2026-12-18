@@ -2,7 +2,7 @@ import { Resend } from 'resend';
 import { buildContractPdf } from './pdfService.js';
 import { getRentalDocs, loadDocFile } from './rentalDocuments.js';
 import { VENUE_LABELS } from '../utils/constants.js';
-import { formatDate } from '../utils/documentHelpers.js';
+import { formatDate, formatTimeRange } from '../utils/documentHelpers.js';
 import { getRentalContract } from '../utils/rentalContracts.js';
 import { getRefundTable, REFUND_POLICY_SEASON_BASIS } from '../utils/refundPolicy.js';
 import { logger } from '../middleware/logger.js';
@@ -55,8 +55,7 @@ function buildEmailHtml(reservation, docs, contract) {
   const name = escapeHtml(reservation.name);
   const organization = escapeHtml(reservation.organization);
   const phone = escapeHtml(reservation.phone);
-  const startTime = escapeHtml(reservation.start_time);
-  const endTime = escapeHtml(reservation.end_time);
+  const timeRange = escapeHtml(formatTimeRange(reservation.start_time, reservation.end_time));
   const rentalHours = escapeHtml(reservation.rental_hours);
 
   const attachmentItems = [
@@ -103,7 +102,7 @@ function buildEmailHtml(reservation, docs, contract) {
         </tr>
         <tr style="background:#fafafa;">
           <td style="padding:10px 12px;color:#888;">대관 시간</td>
-          <td style="padding:10px 12px;color:#111;">${startTime} ~ ${endTime} (${rentalHours}시간)</td>
+          <td style="padding:10px 12px;color:#111;">${timeRange} (${rentalHours}시간)</td>
         </tr>
         <tr>
           <td style="padding:10px 12px;color:#888;">예약자</td>

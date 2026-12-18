@@ -25,3 +25,19 @@ export function formatDate(dateStr) {
   const days = ['일', '월', '화', '수', '목', '금', '토'];
   return `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일 (${days[d.getDay()]}요일)`;
 }
+
+/**
+ * DB 에서 읽은 대관 시간을 "HH:MM ~ HH:MM" 으로 포맷 (DB time 타입은 "HH:MM:SS" 로 준다)
+ * DB 에는 "익일" 없이 시각만 저장된다. 대관 시간은 4~24시간이라 종료 시각이 시작 시각과
+ * 같거나 이르면 다음날 종료 → "익일 HH:MM" 으로 표시한다.
+ * @param {string} startTime - "HH:MM" 또는 "HH:MM:SS"
+ * @param {string} endTime - "HH:MM" 또는 "HH:MM:SS"
+ * @returns {string}
+ */
+export function formatTimeRange(startTime, endTime) {
+  if (!startTime || !endTime) return '-';
+  const start = String(startTime).slice(0, 5);
+  const end = String(endTime).slice(0, 5);
+  const isNextDay = end <= start; // 0 채움 HH:MM 이라 문자열 비교 = 시각 비교
+  return `${start} ~ ${isNextDay ? '익일 ' : ''}${end}`;
+}

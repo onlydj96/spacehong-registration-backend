@@ -2,7 +2,7 @@ import PDFDocument from 'pdfkit';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { VENUE_LABELS } from '../utils/constants.js';
-import { OPTION_LABELS, formatDate } from '../utils/documentHelpers.js';
+import { OPTION_LABELS, formatDate, formatTimeRange } from '../utils/documentHelpers.js';
 import { getRentalContract } from '../utils/rentalContracts.js';
 import { getRefundTable } from '../utils/refundPolicy.js';
 
@@ -276,7 +276,7 @@ function drawReservationInfo(doc, w, reservation) {
     { label: '이메일', value: reservation.email || '-' },
     { label: '대관 공간', value: venueName },
     { label: '대관 일자', value: formatDate(reservation.rental_date) },
-    { label: '대관 시간', value: `${reservation.start_time} ~ ${reservation.end_time} (${reservation.rental_hours}시간)` },
+    { label: '대관 시간', value: `${formatTimeRange(reservation.start_time, reservation.end_time)} (${reservation.rental_hours}시간)` },
     { label: '추가 옵션', value: selectedOptionText(reservation) },
   ];
   w.ensure(21 + sumHeights(w, rows));

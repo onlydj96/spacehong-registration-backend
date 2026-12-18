@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { supabase } from '../services/supabase.js';
 import { validateReservation } from '../middleware/validation.js';
-import { parseMinutes, calculatePrice } from '../utils/helpers.js';
+import { parseMinutes, calculatePrice, toDbEndTime } from '../utils/helpers.js';
 import { logger } from '../middleware/logger.js';
 
 const router = Router();
@@ -37,7 +37,7 @@ router.post('/', validateReservation, async (req, res, next) => {
       email: email.trim().toLowerCase(),
       rental_date: rentalDate,
       start_time: startTime,
-      end_time: endTime,
+      end_time: toDbEndTime(endTime), // DB time 타입은 "익일 HH:MM" 불가 → HH:MM 만 저장
       rental_hours: rentalHours,
       num_performers: numPerformers,
       description: description?.trim() || null,
